@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-11-30T09:56:45.405247+00:00",
+  "generated_at": "2026-11-30T10:06:51.638304+00:00",
   "validation": "structural_validation_plus_tcp_probe_not_full_proxy_session_test",
-  "sources_configured": 4,
-  "sources_succeeded": 4,
-  "structurally_valid_candidates": 8338,
+  "sources_configured": 3,
+  "sources_succeeded": 3,
+  "structurally_valid_candidates": 8304,
   "tcp_reachable_fast_nodes": 500,
   "output_limit": 500,
   "minimum_required": 3,
   "maximum_latency_ms": 1800,
   "latency_ms": {
-    "min": 5.1,
-    "median": 5.7,
-    "max": 6.0
+    "min": 3.9,
+    "median": 4.4,
+    "max": 7.6
   },
   "rejected_lines": 898,
   "probe_results": {
-    "tcp_connected": 4454,
-    "timeout": 2113,
-    "ConnectionRefusedError": 612,
-    "gaierror": 367,
-    "too_slow": 775,
+    "tcp_connected": 4434,
+    "timeout": 1969,
+    "ConnectionRefusedError": 623,
+    "too_slow": 790,
+    "gaierror": 471,
     "OSError": 17
   },
   "protocols_candidates": {
     "trojan": 1130,
     "ss": 489,
-    "vless": 1369,
+    "vless": 1335,
     "vmess": 5350
   },
   "protocols_output": {
-    "vless": 153,
-    "trojan": 22,
-    "vmess": 318,
-    "ss": 7
+    "trojan": 17,
+    "vmess": 274,
+    "vless": 208,
+    "ss": 1
   },
   "sources": [
     {
@@ -68,15 +68,6 @@
         "vless": 496,
         "ss": 173,
         "trojan": 1
-      }
-    },
-    {
-      "source": "https://raw.githubusercontent.com/chaishpish/free_server_v2ray/main/@TFMTProto",
-      "status": "ok",
-      "new_nodes": 34,
-      "rejected_lines": 0,
-      "protocols": {
-        "vless": 34
       }
     }
   ],
