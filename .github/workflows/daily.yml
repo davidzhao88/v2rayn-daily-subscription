@@ -1,0 +1,44 @@
+
+name: 每日采集并发布 v2rayN 订阅
+
+on:
+  schedule:
+    # 北京时间每天 00:00（UTC 前一天 16:00）
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-subscription
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 采集、去重并生成订阅
+        run: python collector.py
+
+      - name: 提交更新后的订阅
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/v2rayn.txt
+          if git diff --cached --quiet; then
+            echo "订阅内容无变化，无需提交。"
+          else
+            git commit -m "chore: update public v2rayN subscription"
+            git push
+          fi
