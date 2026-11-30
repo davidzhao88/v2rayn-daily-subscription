@@ -38,13 +38,13 @@ GitHub Actions cron 使用 UTC。北京时间为 UTC+8，因此：
 
 ## 四、采集与筛选策略（最多 500 个快速节点）
 
-从 `sources.txt` 读取公开订阅，接受明文 URI 列表或 Base64 订阅，限制单源大小、候选总数并按 URI 去重。通过结构校验后，对候选节点进行并发 TCP 端口连通性探测，按 TCP 建连耗时排序，最多输出 500 个、建连耗时不超过 1800 ms 的节点；少于 3 个时本次运行失败并保留上一版订阅。不会扫描 IP 段或爆破端口。
+从 `sources.txt` 读取公开订阅，接受明文 URI 列表或 Base64 订阅，限制单源大小、候选总数并按 URI 去重。通过结构校验后，对候选节点进行并发 TCP 端口连通性探测，按 TCP 建连耗时排序，先按 TCP 连通性筛选并排序，再最多对 900 个候选启动 Xray 实例，通过 SOCKS5 代理请求 `https://www.gstatic.com/generate_204`；仅 HTTP 204 请求成功的节点进入订阅，最多输出 300 个；少于 3 个时本次运行失败并保留上一版订阅。不会扫描 IP 段或爆破端口。
 
 来源在 `sources.txt` 中维护。每次报告会按来源记录结构有效节点数、TCP 探测通过数和最终发布数，可据此识别长期低产出或质量较差的来源。上游项目可能改名、删文件或调整格式；某个源失效时会在 Actions 日志中显示警告，其余来源仍会继续处理。
 
 ### 测试能力边界
 
-当前自动筛选验证的是**服务器 TCP 端口可连接及 TCP 建连耗时**，不是 VLESS/VMess/Trojan/SS 完整代理会话，也没有验证 UUID/密码、TLS/Reality 握手、目标网站访问或用户本地运营商线路。因此报告中的“快速节点”仅表示 GitHub Actions 运行环境下 TCP 可达且建连较快，不能保证导入 v2rayN 后一定可用；最终仍需在 v2rayN 中测试延迟和实际连接。报告中的 `tcp_probe_passed_candidates`、每个来源的 `tcp_probe_passed` 与 `published` 都是 TCP 指标，不是完整代理会话成功数。GitHub 云端测试结果可能与用户所在地网络不同。
+当前流程会对最多 900 个 TCP 可达候选使用 Xray-core 启动实际代理，并经本机 SOCKS5 入站请求 `https://www.gstatic.com/generate_204`。只有成功返回 HTTP 204 的节点才计入通过数并进入订阅；按 HTTPS 请求耗时排序，最多发布 300 个。报告中的 `validation` 为 `xray_proxy_https_204_end_to_end`，`xray_proxy_https_passed_candidates` 和每个来源的 `proxy_https_passed` 表示端到端测试通过数。测试发生在 GitHub Actions 云端，用户所在地网络、运营商线路、节点负载和节点后续存活情况可能不同，因此不能保证每个节点在用户网络始终稳定；每天合格节点不足 300 个时会发布实际合格数量，不用未验证节点凑数。
 
 ## 五、常见问题
 
