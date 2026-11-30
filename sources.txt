@@ -1,6 +1,5 @@
 # 一行一个公开订阅源；以 # 开头的行会被忽略。
-# 来源可能随时变化，请定期检查 Actions 日志。
+# 暂时保留产出较多的三个来源；低产出来源已移除，后续可根据真实代理测试结果再评估。
 https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt
 https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt
 https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/normal/mix
-https://raw.githubusercontent.com/chaishpish/free_server_v2ray/main/@TFMTProto
