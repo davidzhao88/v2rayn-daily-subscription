@@ -1,15 +1,37 @@
 {
-  "generated_at": "2026-11-30T09:45:23.204063+00:00",
-  "validation": "structural_only_not_a_live_connectivity_test",
+  "generated_at": "2026-11-30T09:51:58.310074+00:00",
+  "validation": "structural_validation_plus_tcp_probe_not_full_proxy_session_test",
   "sources_configured": 4,
   "sources_succeeded": 4,
-  "unique_nodes": 8338,
+  "structurally_valid_candidates": 8338,
+  "tcp_reachable_fast_nodes": 500,
+  "output_limit": 500,
+  "minimum_required": 3,
+  "maximum_latency_ms": 1800,
+  "latency_ms": {
+    "min": 5.2,
+    "median": 5.7,
+    "max": 6.0
+  },
   "rejected_lines": 898,
-  "protocols": {
+  "probe_results": {
+    "tcp_connected": 4560,
+    "timeout": 2084,
+    "ConnectionRefusedError": 617,
+    "gaierror": 368,
+    "too_slow": 692,
+    "OSError": 17
+  },
+  "protocols_candidates": {
     "trojan": 1130,
     "ss": 489,
     "vless": 1369,
     "vmess": 5350
+  },
+  "protocols_output": {
+    "vmess": 382,
+    "vless": 114,
+    "ss": 4
   },
   "sources": [
     {
@@ -57,5 +79,5 @@
       }
     }
   ],
-  "note": "A structurally valid URI does not prove the proxy is online or reachable from the user's network."
+  "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user's network."
 }
