@@ -21,7 +21,7 @@ REPORT = ROOT / "output" / "report.json"
 SCHEMES = {"vless", "vmess", "trojan", "ss"}
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_TOTAL_NODES = 10000
-MAX_OUTPUT_NODES = 500
+MAX_OUTPUT_NODES = 300
 MIN_OUTPUT_NODES = 3
 MAX_LATENCY_MS = 1800
 PROBE_TIMEOUT = 4.0
@@ -243,10 +243,11 @@ def main() -> int:
         print("[ERROR] no valid candidates; existing subscription preserved", file=sys.stderr)
         return 1
 
-    print(f"[TEST] TCP probing {len(nodes)} candidates")
-    passed_all, probe_reasons = asyncio.run(test_nodes(nodes))
+    print(f"[TEST] Xray end-to-end proxy tests for up to 900 TCP-reachable candidates")
+    from xray_probe import test as xray_test
+    passed_all, probe_reasons = asyncio.run(xray_test(nodes))
     if len(passed_all) < MIN_OUTPUT_NODES:
-        print(f"[ERROR] only {len(passed_all)} fast TCP-reachable nodes; need at least {MIN_OUTPUT_NODES}; "
+        print(f"[ERROR] only {len(passed_all)} end-to-end proxy tests passed; need at least {MIN_OUTPUT_NODES}; "
               "existing subscription preserved", file=sys.stderr)
         return 1
 
@@ -254,7 +255,7 @@ def main() -> int:
     passed_by_source = Counter(node_sources[node] for node, _ in passed_all)
     published_by_source = Counter(node_sources[node] for node, _ in passed)
     for item in source_report:
-        item["tcp_probe_passed"] = passed_by_source[item["source"]]
+        item["proxy_https_passed"] = passed_by_source[item["source"]]
         item["published"] = published_by_source[item["source"]]
     selected = [node for node, _ in passed]
     latencies = [latency for _, latency in passed]
@@ -263,31 +264,31 @@ def main() -> int:
     OUTPUT.write_bytes(base64.b64encode(("\n".join(selected) + "\n").encode()) + b"\n")
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "validation": "structural_validation_plus_tcp_probe_not_full_proxy_session_test",
+        "validation": "xray_proxy_https_204_end_to_end",
         "sources_configured": len(urls),
         "sources_succeeded": sum(s["status"] == "ok" for s in source_report),
         "structurally_valid_candidates": len(nodes),
-        "tcp_probe_passed_candidates": len(passed_all),
-        "published_tcp_reachable_nodes": len(selected),
-        "tcp_reachable_fast_nodes": len(selected),
+        "xray_proxy_https_passed_candidates": len(passed_all),
+        "published_end_to_end_verified_nodes": len(selected),
+        "published_fast_proxy_nodes": len(selected),
         "output_limit": MAX_OUTPUT_NODES,
         "minimum_required": MIN_OUTPUT_NODES,
-        "maximum_latency_ms": MAX_LATENCY_MS,
+        "maximum_latency_ms": None,
         "latency_ms": {
             "min": min(latencies),
             "median": sorted(latencies)[len(latencies) // 2],
             "max": max(latencies),
         },
         "rejected_lines": rejected_total,
-        "probe_results": dict(probe_reasons),
+        "proxy_probe_results": dict(probe_reasons),
         "protocols_candidates": dict(protocols),
         "protocols_output": dict(output_protocols),
         "sources": source_report,
-        "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user network. Per-source TCP counts are diagnostic only, not confirmed working proxy counts."
+        "note": "Each published node established an Xray proxy session and fetched the HTTPS 204 test endpoint from the GitHub runner. Results can differ on the user network; free nodes may expire or be rate-limited. At most 900 TCP-reachable candidates are tested per run."
     }
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[DONE] {len(selected)} TCP-reachable nodes <= {MAX_LATENCY_MS} ms; "
-          f"median={report['latency_ms']['median']} ms; protocols={dict(output_protocols)}")
+    print(f"[DONE] {len(selected)} Xray HTTPS-verified proxy nodes; "
+          f"median proxy request={report['latency_ms']['median']} ms; protocols={dict(output_protocols)}")
     return 0
 
 
