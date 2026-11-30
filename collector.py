@@ -184,7 +184,7 @@ async def test_nodes(nodes: list[str]) -> tuple[list[tuple[str, float]], Counter
         if result["ok"]:
             good.append((node, float(result["latency_ms"])))
     good.sort(key=lambda item: item[1])
-    return good[:MAX_OUTPUT_NODES], reasons
+    return good, reasons
 
 
 def fetch(url: str) -> bytes:
@@ -203,6 +203,7 @@ def main() -> int:
             if s.strip() and not s.lstrip().startswith("#")]
     seen: set[str] = set()
     nodes: list[str] = []
+    node_sources: dict[str, str] = {}
     source_report = []
     protocols: Counter[str] = Counter()
     rejected_total = 0
@@ -224,6 +225,7 @@ def main() -> int:
                     continue
                 seen.add(line)
                 nodes.append(line)
+                node_sources[line] = url
                 scheme = line.split(":", 1)[0].lower()
                 protocols[scheme] += 1
                 per_protocol[scheme] += 1
@@ -242,12 +244,18 @@ def main() -> int:
         return 1
 
     print(f"[TEST] TCP probing {len(nodes)} candidates")
-    passed, probe_reasons = asyncio.run(test_nodes(nodes))
-    if len(passed) < MIN_OUTPUT_NODES:
-        print(f"[ERROR] only {len(passed)} fast TCP-reachable nodes; need at least {MIN_OUTPUT_NODES}; "
+    passed_all, probe_reasons = asyncio.run(test_nodes(nodes))
+    if len(passed_all) < MIN_OUTPUT_NODES:
+        print(f"[ERROR] only {len(passed_all)} fast TCP-reachable nodes; need at least {MIN_OUTPUT_NODES}; "
               "existing subscription preserved", file=sys.stderr)
         return 1
 
+    passed = passed_all[:MAX_OUTPUT_NODES]
+    passed_by_source = Counter(node_sources[node] for node, _ in passed_all)
+    published_by_source = Counter(node_sources[node] for node, _ in passed)
+    for item in source_report:
+        item["tcp_probe_passed"] = passed_by_source[item["source"]]
+        item["published"] = published_by_source[item["source"]]
     selected = [node for node, _ in passed]
     latencies = [latency for _, latency in passed]
     output_protocols = Counter(node.split(":", 1)[0].lower() for node in selected)
@@ -259,6 +267,8 @@ def main() -> int:
         "sources_configured": len(urls),
         "sources_succeeded": sum(s["status"] == "ok" for s in source_report),
         "structurally_valid_candidates": len(nodes),
+        "tcp_probe_passed_candidates": len(passed_all),
+        "published_tcp_reachable_nodes": len(selected),
         "tcp_reachable_fast_nodes": len(selected),
         "output_limit": MAX_OUTPUT_NODES,
         "minimum_required": MIN_OUTPUT_NODES,
@@ -273,7 +283,7 @@ def main() -> int:
         "protocols_candidates": dict(protocols),
         "protocols_output": dict(output_protocols),
         "sources": source_report,
-        "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user's network."
+        "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user network. Per-source TCP counts are diagnostic only, not confirmed working proxy counts."
     }
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[DONE] {len(selected)} TCP-reachable nodes <= {MAX_LATENCY_MS} ms; "
