@@ -44,6 +44,7 @@ def freeport():
  s=socket.socket(); s.bind(("127.0.0.1",0)); p=s.getsockname()[1]; s.close(); return p
 async def tcp(line):
  try:
+  started=time.monotonic()
   if line.startswith("vmess://"):
    o=json.loads(dec(line[8:].split("#")[0])); h,p=o["add"],int(o["port"])
   elif line.startswith("ss://"):
@@ -52,8 +53,8 @@ async def tcp(line):
   _,w=await asyncio.wait_for(asyncio.open_connection(h,p),3); w.close()
   try: await w.wait_closed()
   except: pass
-  return True
- except: return False
+  return (True,round((time.monotonic()-started)*1000,1))
+ except: return (False,None)
 async def one(line,sem):
  async with sem:
   port=freeport()
@@ -86,10 +87,12 @@ async def one(line,sem):
 async def test(nodes):
  sem=asyncio.Semaphore(200)
  tcpres=await asyncio.gather(*(tcp(n) for n in nodes))
- candidates=[n for n,ok in zip(nodes,tcpres) if ok][:LIMIT]
+ reachable=[(n,lat) for n,(ok,lat) in zip(nodes,tcpres) if ok]
+ reachable.sort(key=lambda item:item[1])
+ candidates=[n for n,_ in reachable[:LIMIT]]
  sem=asyncio.Semaphore(CONCURRENCY)
  res=await asyncio.gather(*(one(n,sem) for n in candidates))
- good=[]; reasons={"tcp_unreachable":len(nodes)-sum(tcpres)}
+ good=[]; reasons={"tcp_unreachable":len(nodes)-len(reachable),"tcp_shortlist":len(candidates)}
  for n,(lat,reason) in zip(candidates,res):
   reasons[reason]=reasons.get(reason,0)+1
   if lat is not None: good.append((n,lat))
