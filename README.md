@@ -1,0 +1,55 @@
+# v2rayN 全球公开节点订阅自动更新
+
+每天北京时间 **00:00**（GitHub Actions cron：`0 16 * * *`，UTC）采集配置、去重并生成 v2rayN 可用的 Base64 订阅。
+
+> 这是“公开分享节点聚合器”，不是 VPN 服务商。节点由第三方运营，可能失效、记录流量或篡改未加密流量。请勿用于网银、工作账号或其他敏感通信。
+
+## 一、部署（约 5 分钟）
+
+1. 登录 GitHub，新建一个 **Public** 或 **Private** repository，例如 `v2rayn-daily-subscription`。
+2. 将本项目所有文件上传到仓库根目录（保持 `.github/workflows/daily.yml` 路径不变）。
+3. 打开仓库 **Settings → Actions → General → Workflow permissions**，选择 **Read and write permissions** 并保存。
+4. 打开 **Actions** 标签页，首次如出现提示，点击启用 Actions。
+5. 进入 **Actions → 每日采集并发布 v2rayN 订阅 → Run workflow**，手动运行一次。
+6. 运行成功后，仓库 `output/v2rayn.txt` 会生成或更新。
+
+## 二、v2rayN 订阅链接
+
+将下面地址中的 `你的用户名` 和 `仓库名` 换成实际值：
+
+```text
+https://raw.githubusercontent.com/你的用户名/仓库名/main/output/v2rayn.txt
+```
+
+在 v2rayN 中：
+- 进入 **订阅分组设置**（通常在订阅菜单中）。
+- 新建订阅，备注随意，URL 粘贴上面的地址。
+- 保存后点击 **更新订阅**，再在服务器列表中选择节点并测试延迟。
+
+`output/v2rayn.txt` 是标准 Base64 编码的 URI 列表，包含 VLESS、VMess、Trojan、Shadowsocks。仓库 URL 必须替换为你自己的，不能直接使用模板地址。
+
+## 三、更新计划与时区
+
+GitHub Actions cron 使用 UTC。北京时间为 UTC+8，因此：
+
+- `0 16 * * *` = 每天北京时间 00:00。
+- GitHub Actions 的定时任务可能有数分钟延迟；GitHub 忙时也可能延后，不保证精确到秒。
+- 可以在 Actions 页面手动运行，不必等待定时任务。
+
+## 四、采集策略（balanced）
+
+默认从公开 GitHub 项目读取公开订阅文件，接受明文 URI 列表或 Base64 订阅，限制单源大小、总节点数，按 URI 去重。不会扫描 IP 段、爆破端口或向节点发送业务流量。
+
+来源在 `sources.txt` 中维护。上游项目可能改名、删文件或调整格式；某个源失效时会在 Actions 日志中显示警告，其余来源仍会继续处理。
+
+## 五、常见问题
+
+- **订阅为空**：检查 Actions 日志中的来源错误；上游可能暂时不可用或格式变化。
+- **导入成功但节点连不上**：免费节点随时可能过期；在 v2rayN 中测试延迟，或等待下一次更新。
+- **想增加来源**：在 `sources.txt` 每行添加一个公开订阅 URL。只添加你信任且允许自动读取的公开来源。
+- **想立即更新**：Actions → Run workflow。
+- **仓库私有**：raw 文件可能无法被 v2rayN 匿名读取。建议使用公开仓库，或另行配置可公开访问的发布地址。
+
+## 安全说明
+
+本项目只做格式筛选和去重，不代表节点经过安全审计，也不保证可用性。节点运营者可能看到连接元数据；普通 HTTP 流量尤其不安全。不要把免费节点当作可信 VPN。遵守所在地法律、网络服务条款及节点来源许可。
