@@ -1,28 +1,28 @@
 {
-  "generated_at": "2026-11-30T10:09:58.282640+00:00",
+  "generated_at": "2026-11-30T10:12:49.482177+00:00",
   "validation": "structural_validation_plus_tcp_probe_not_full_proxy_session_test",
   "sources_configured": 3,
   "sources_succeeded": 3,
   "structurally_valid_candidates": 8304,
-  "tcp_probe_passed_candidates": 4512,
+  "tcp_probe_passed_candidates": 4559,
   "published_tcp_reachable_nodes": 500,
   "tcp_reachable_fast_nodes": 500,
   "output_limit": 500,
   "minimum_required": 3,
   "maximum_latency_ms": 1800,
   "latency_ms": {
-    "min": 5.1,
-    "median": 5.6,
-    "max": 6.0
+    "min": 5.6,
+    "median": 6.4,
+    "max": 6.6
   },
   "rejected_lines": 898,
   "probe_results": {
-    "tcp_connected": 4512,
-    "timeout": 2064,
-    "ConnectionRefusedError": 615,
-    "gaierror": 404,
-    "too_slow": 692,
-    "OSError": 17
+    "tcp_connected": 4559,
+    "timeout": 1640,
+    "ConnectionRefusedError": 658,
+    "gaierror": 528,
+    "OSError": 98,
+    "too_slow": 821
   },
   "protocols_candidates": {
     "trojan": 1130,
@@ -31,10 +31,10 @@
     "vmess": 5350
   },
   "protocols_output": {
-    "vless": 142,
-    "vmess": 330,
-    "trojan": 24,
-    "ss": 4
+    "vmess": 262,
+    "vless": 225,
+    "trojan": 12,
+    "ss": 1
   },
   "sources": [
     {
@@ -47,8 +47,8 @@
         "ss": 13,
         "vless": 410
       },
-      "tcp_probe_passed": 1506,
-      "published": 107
+      "tcp_probe_passed": 1504,
+      "published": 159
     },
     {
       "source": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
@@ -61,8 +61,8 @@
         "vmess": 647,
         "trojan": 23
       },
-      "tcp_probe_passed": 1336,
-      "published": 29
+      "tcp_probe_passed": 1328,
+      "published": 17
     },
     {
       "source": "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/normal/mix",
@@ -75,8 +75,8 @@
         "ss": 173,
         "trojan": 1
       },
-      "tcp_probe_passed": 1670,
-      "published": 364
+      "tcp_probe_passed": 1727,
+      "published": 324
     }
   ],
   "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user network. Per-source TCP counts are diagnostic only, not confirmed working proxy counts."
