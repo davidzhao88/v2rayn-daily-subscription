@@ -1,40 +1,38 @@
 {
-  "generated_at": "2026-11-30T10:12:49.482177+00:00",
-  "validation": "structural_validation_plus_tcp_probe_not_full_proxy_session_test",
+  "generated_at": "2026-11-30T10:57:21.066477+00:00",
+  "validation": "xray_proxy_https_204_end_to_end",
   "sources_configured": 3,
   "sources_succeeded": 3,
-  "structurally_valid_candidates": 8304,
-  "tcp_probe_passed_candidates": 4559,
-  "published_tcp_reachable_nodes": 500,
-  "tcp_reachable_fast_nodes": 500,
-  "output_limit": 500,
+  "structurally_valid_candidates": 8277,
+  "xray_proxy_https_passed_candidates": 394,
+  "published_end_to_end_verified_nodes": 300,
+  "published_fast_proxy_nodes": 300,
+  "output_limit": 300,
   "minimum_required": 3,
-  "maximum_latency_ms": 1800,
+  "maximum_latency_ms": null,
   "latency_ms": {
-    "min": 5.6,
-    "median": 6.4,
-    "max": 6.6
+    "min": 72.9,
+    "median": 377.7,
+    "max": 599.3
   },
-  "rejected_lines": 898,
-  "probe_results": {
-    "tcp_connected": 4559,
-    "timeout": 1640,
-    "ConnectionRefusedError": 658,
-    "gaierror": 528,
-    "OSError": 98,
-    "too_slow": 821
+  "rejected_lines": 923,
+  "proxy_probe_results": {
+    "tcp_unreachable": 3924,
+    "tcp_shortlist": 900,
+    "proxy_request_failed": 451,
+    "proxy_https_204": 394,
+    "xray_start_failed": 55
   },
   "protocols_candidates": {
     "trojan": 1130,
-    "ss": 489,
-    "vless": 1335,
-    "vmess": 5350
+    "ss": 490,
+    "vless": 1305,
+    "vmess": 5352
   },
   "protocols_output": {
-    "vmess": 262,
-    "vless": 225,
-    "trojan": 12,
-    "ss": 1
+    "ss": 114,
+    "vmess": 94,
+    "vless": 92
   },
   "sources": [
     {
@@ -47,22 +45,22 @@
         "ss": 13,
         "vless": 410
       },
-      "tcp_probe_passed": 1504,
-      "published": 159
+      "proxy_https_passed": 0,
+      "published": 0
     },
     {
       "source": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
       "status": "ok",
-      "new_nodes": 1402,
-      "rejected_lines": 197,
+      "new_nodes": 1375,
+      "rejected_lines": 222,
       "protocols": {
-        "ss": 303,
-        "vless": 429,
-        "vmess": 647,
+        "ss": 304,
+        "vless": 399,
+        "vmess": 649,
         "trojan": 23
       },
-      "tcp_probe_passed": 1328,
-      "published": 17
+      "proxy_https_passed": 0,
+      "published": 0
     },
     {
       "source": "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/normal/mix",
@@ -75,9 +73,9 @@
         "ss": 173,
         "trojan": 1
       },
-      "tcp_probe_passed": 1727,
-      "published": 324
+      "proxy_https_passed": 394,
+      "published": 300
     }
   ],
-  "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user network. Per-source TCP counts are diagnostic only, not confirmed working proxy counts."
+  "note": "Each published node established an Xray proxy session and fetched the HTTPS 204 test endpoint from the GitHub runner. Results can differ on the user network; free nodes may expire or be rate-limited. At most 900 TCP-reachable candidates are tested per run."
 }
