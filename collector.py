@@ -2,6 +2,7 @@
 """Collect public V2Ray/Xray share links and validate their structure."""
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import re
@@ -20,6 +21,11 @@ REPORT = ROOT / "output" / "report.json"
 SCHEMES = {"vless", "vmess", "trojan", "ss"}
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_TOTAL_NODES = 10000
+MAX_OUTPUT_NODES = 500
+MIN_OUTPUT_NODES = 3
+MAX_LATENCY_MS = 1800
+PROBE_TIMEOUT = 4.0
+PROBE_CONCURRENCY = 250
 TIMEOUT = 25
 USER_AGENT = "v2rayn-subscription-collector/2.0"
 TRANSPORTS = {"tcp", "raw", "ws", "grpc", "http", "httpupgrade", "splithttp", "kcp", "quic"}
@@ -121,6 +127,66 @@ def valid_uri(line: str) -> bool:
         return False
 
 
+
+def endpoint(line: str) -> tuple[str, int]:
+    scheme = line.split(":", 1)[0].lower()
+    if scheme == "vmess":
+        obj = json.loads(b64decode_text(line[len("vmess://"):].split("#", 1)[0]))
+        host, port = obj.get("add") or obj.get("address"), obj.get("port")
+    elif scheme == "ss":
+        payload = line[len("ss://"):].split("#", 1)[0]
+        if "@" not in payload:
+            decoded = b64decode_text(payload)
+            credentials, authority = decoded.rsplit("@", 1)
+            parsed = urlsplit("ss://" + credentials + "@" + authority)
+        else:
+            parsed = urlsplit("ss://" + payload)
+        host, port = parsed.hostname, parsed.port
+    else:
+        parsed = urlsplit(line)
+        host, port = parsed.hostname, parsed.port
+    if not valid_host_port(host, port):
+        raise ValueError("invalid endpoint")
+    return host, int(port)
+
+
+async def probe_tcp(line: str, semaphore: asyncio.Semaphore) -> dict:
+    """TCP connect test only; it does not authenticate or relay proxy traffic."""
+    try:
+        host, port = endpoint(line)
+        async with semaphore:
+            started = asyncio.get_running_loop().time()
+            reader, writer = await asyncio.wait_for(
+                asyncio.open_connection(host, port), timeout=PROBE_TIMEOUT
+            )
+            latency = round((asyncio.get_running_loop().time() - started) * 1000, 1)
+            writer.close()
+            try:
+                await writer.wait_closed()
+            except Exception:
+                pass
+        ok = latency <= MAX_LATENCY_MS
+        return {"ok": ok, "latency_ms": latency,
+                "reason": "tcp_connected" if ok else "too_slow"}
+    except asyncio.TimeoutError:
+        return {"ok": False, "latency_ms": None, "reason": "timeout"}
+    except Exception as exc:
+        return {"ok": False, "latency_ms": None, "reason": type(exc).__name__}
+
+
+async def test_nodes(nodes: list[str]) -> tuple[list[tuple[str, float]], Counter[str]]:
+    semaphore = asyncio.Semaphore(PROBE_CONCURRENCY)
+    results = await asyncio.gather(*(probe_tcp(node, semaphore) for node in nodes))
+    good = []
+    reasons: Counter[str] = Counter()
+    for node, result in zip(nodes, results):
+        reasons[result["reason"]] += 1
+        if result["ok"]:
+            good.append((node, float(result["latency_ms"])))
+    good.sort(key=lambda item: item[1])
+    return good[:MAX_OUTPUT_NODES], reasons
+
+
 def fetch(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
@@ -172,25 +238,46 @@ def main() -> int:
         rejected_total += rejected
 
     if not nodes:
-        print("[ERROR] no valid nodes; existing subscription preserved", file=sys.stderr)
+        print("[ERROR] no valid candidates; existing subscription preserved", file=sys.stderr)
         return 1
 
+    print(f"[TEST] TCP probing {len(nodes)} candidates")
+    passed, probe_reasons = asyncio.run(test_nodes(nodes))
+    if len(passed) < MIN_OUTPUT_NODES:
+        print(f"[ERROR] only {len(passed)} fast TCP-reachable nodes; need at least {MIN_OUTPUT_NODES}; "
+              "existing subscription preserved", file=sys.stderr)
+        return 1
+
+    selected = [node for node, _ in passed]
+    latencies = [latency for _, latency in passed]
+    output_protocols = Counter(node.split(":", 1)[0].lower() for node in selected)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_bytes(base64.b64encode(("\n".join(nodes) + "\n").encode()) + b"\n")
+    OUTPUT.write_bytes(base64.b64encode(("\n".join(selected) + "\n").encode()) + b"\n")
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "validation": "structural_only_not_a_live_connectivity_test",
+        "validation": "structural_validation_plus_tcp_probe_not_full_proxy_session_test",
         "sources_configured": len(urls),
         "sources_succeeded": sum(s["status"] == "ok" for s in source_report),
-        "unique_nodes": len(nodes),
+        "structurally_valid_candidates": len(nodes),
+        "tcp_reachable_fast_nodes": len(selected),
+        "output_limit": MAX_OUTPUT_NODES,
+        "minimum_required": MIN_OUTPUT_NODES,
+        "maximum_latency_ms": MAX_LATENCY_MS,
+        "latency_ms": {
+            "min": min(latencies),
+            "median": sorted(latencies)[len(latencies) // 2],
+            "max": max(latencies),
+        },
         "rejected_lines": rejected_total,
-        "protocols": dict(protocols),
+        "probe_results": dict(probe_reasons),
+        "protocols_candidates": dict(protocols),
+        "protocols_output": dict(output_protocols),
         "sources": source_report,
-        "note": "A structurally valid URI does not prove the proxy is online or reachable from the user's network."
+        "note": "TCP connect and latency do not prove proxy authentication or end-to-end traffic. GitHub runner reachability can differ from the user's network."
     }
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[DONE] {len(nodes)} unique nodes; {rejected_total} malformed lines rejected")
-    print(f"[DONE] protocols={dict(protocols)}")
+    print(f"[DONE] {len(selected)} TCP-reachable nodes <= {MAX_LATENCY_MS} ms; "
+          f"median={report['latency_ms']['median']} ms; protocols={dict(output_protocols)}")
     return 0
 
 
