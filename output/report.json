@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-11-30T09:45:23.204063+00:00",
+  "validation": "structural_only_not_a_live_connectivity_test",
+  "sources_configured": 4,
+  "sources_succeeded": 4,
+  "unique_nodes": 8338,
+  "rejected_lines": 898,
+  "protocols": {
+    "trojan": 1130,
+    "ss": 489,
+    "vless": 1369,
+    "vmess": 5350
+  },
+  "sources": [
+    {
+      "source": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
+      "status": "ok",
+      "new_nodes": 1529,
+      "rejected_lines": 476,
+      "protocols": {
+        "trojan": 1106,
+        "ss": 13,
+        "vless": 410
+      }
+    },
+    {
+      "source": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
+      "status": "ok",
+      "new_nodes": 1402,
+      "rejected_lines": 197,
+      "protocols": {
+        "ss": 303,
+        "vless": 429,
+        "vmess": 647,
+        "trojan": 23
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/normal/mix",
+      "status": "ok",
+      "new_nodes": 5373,
+      "rejected_lines": 225,
+      "protocols": {
+        "vmess": 4703,
+        "vless": 496,
+        "ss": 173,
+        "trojan": 1
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/chaishpish/free_server_v2ray/main/@TFMTProto",
+      "status": "ok",
+      "new_nodes": 34,
+      "rejected_lines": 0,
+      "protocols": {
+        "vless": 34
+      }
+    }
+  ],
+  "note": "A structurally valid URI does not prove the proxy is online or reachable from the user's network."
+}
