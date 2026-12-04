@@ -1,49 +1,47 @@
 {
-  "generated_at": "2026-12-03T17:44:43.958815+00:00",
+  "generated_at": "2026-12-04T22:57:41.168866+00:00",
   "validation": "xray_proxy_https_204_end_to_end",
   "sources_configured": 3,
   "sources_succeeded": 3,
-  "structurally_valid_candidates": 8932,
-  "xray_proxy_https_passed_candidates": 342,
+  "structurally_valid_candidates": 9172,
+  "xray_proxy_https_passed_candidates": 378,
   "published_end_to_end_verified_nodes": 300,
   "published_fast_proxy_nodes": 300,
   "output_limit": 300,
   "minimum_required": 3,
   "maximum_latency_ms": null,
   "latency_ms": {
-    "min": 58.6,
-    "median": 444.8,
-    "max": 2049.3
+    "min": 37.0,
+    "median": 278.5,
+    "max": 622.7
   },
-  "rejected_lines": 618,
+  "rejected_lines": 429,
   "proxy_probe_results": {
-    "tcp_unreachable": 4174,
+    "tcp_unreachable": 3939,
     "tcp_shortlist": 900,
-    "proxy_https_204": 342,
-    "proxy_request_failed": 512,
-    "xray_start_failed": 46
+    "proxy_https_204": 378,
+    "proxy_request_failed": 465,
+    "xray_start_failed": 57
   },
   "protocols_candidates": {
-    "trojan": 811,
-    "vless": 2436,
-    "ss": 333,
-    "vmess": 5352
+    "trojan": 2009,
+    "ss": 308,
+    "vless": 1315,
+    "vmess": 5540
   },
   "protocols_output": {
-    "ss": 111,
-    "vmess": 137,
-    "vless": 52
+    "ss": 114,
+    "vmess": 155,
+    "vless": 31
   },
   "sources": [
     {
       "source": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
       "status": "ok",
-      "new_nodes": 1803,
-      "rejected_lines": 202,
+      "new_nodes": 2000,
+      "rejected_lines": 5,
       "protocols": {
-        "trojan": 801,
-        "vless": 993,
-        "ss": 9
+        "trojan": 2000
       },
       "proxy_https_passed": 0,
       "published": 0
@@ -51,13 +49,13 @@
     {
       "source": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
       "status": "ok",
-      "new_nodes": 1593,
-      "rejected_lines": 210,
+      "new_nodes": 1589,
+      "rejected_lines": 209,
       "protocols": {
-        "ss": 148,
-        "vless": 998,
-        "vmess": 438,
-        "trojan": 9
+        "ss": 132,
+        "trojan": 6,
+        "vless": 892,
+        "vmess": 559
       },
       "proxy_https_passed": 0,
       "published": 0
@@ -65,15 +63,15 @@
     {
       "source": "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/normal/mix",
       "status": "ok",
-      "new_nodes": 5536,
-      "rejected_lines": 206,
+      "new_nodes": 5583,
+      "rejected_lines": 215,
       "protocols": {
-        "vmess": 4914,
-        "vless": 445,
+        "vmess": 4981,
+        "vless": 423,
         "ss": 176,
-        "trojan": 1
+        "trojan": 3
       },
-      "proxy_https_passed": 342,
+      "proxy_https_passed": 378,
       "published": 300
     }
   ],
