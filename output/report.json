@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-12-06T22:35:17.834375+00:00",
+  "generated_at": "2026-12-07T08:21:31.184712+00:00",
   "validation": "xray_proxy_https_204_end_to_end",
   "sources_configured": 3,
   "sources_succeeded": 3,
-  "structurally_valid_candidates": 9111,
-  "xray_proxy_https_passed_candidates": 397,
+  "structurally_valid_candidates": 9070,
+  "xray_proxy_https_passed_candidates": 375,
   "published_end_to_end_verified_nodes": 300,
   "published_fast_proxy_nodes": 300,
   "output_limit": 300,
   "minimum_required": 3,
   "maximum_latency_ms": null,
   "latency_ms": {
-    "min": 64.7,
-    "median": 257.8,
-    "max": 528.4
+    "min": 44.8,
+    "median": 250.0,
+    "max": 669.0
   },
-  "rejected_lines": 560,
+  "rejected_lines": 586,
   "proxy_probe_results": {
-    "tcp_unreachable": 4005,
+    "tcp_unreachable": 4070,
     "tcp_shortlist": 900,
-    "proxy_request_failed": 439,
-    "proxy_https_204": 397,
-    "xray_start_failed": 64
+    "proxy_https_204": 375,
+    "proxy_request_failed": 480,
+    "xray_start_failed": 45
   },
   "protocols_candidates": {
-    "trojan": 1341,
-    "ss": 330,
-    "vless": 1816,
-    "vmess": 5624
+    "trojan": 1331,
+    "ss": 319,
+    "vless": 1647,
+    "vmess": 5773
   },
   "protocols_output": {
-    "ss": 110,
-    "vless": 34,
-    "vmess": 156
+    "ss": 92,
+    "vless": 53,
+    "vmess": 155
   },
   "sources": [
     {
@@ -51,13 +51,13 @@
     {
       "source": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
       "status": "ok",
-      "new_nodes": 1600,
-      "rejected_lines": 171,
+      "new_nodes": 1564,
+      "rejected_lines": 183,
       "protocols": {
-        "ss": 129,
-        "vless": 930,
-        "vmess": 517,
-        "trojan": 24
+        "ss": 135,
+        "trojan": 16,
+        "vless": 793,
+        "vmess": 620
       },
       "proxy_https_passed": 0,
       "published": 0
@@ -65,15 +65,15 @@
     {
       "source": "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/normal/mix",
       "status": "ok",
-      "new_nodes": 5686,
-      "rejected_lines": 209,
+      "new_nodes": 5681,
+      "rejected_lines": 223,
       "protocols": {
-        "vmess": 5107,
-        "vless": 417,
-        "ss": 157,
-        "trojan": 5
+        "vmess": 5153,
+        "vless": 385,
+        "ss": 140,
+        "trojan": 3
       },
-      "proxy_https_passed": 397,
+      "proxy_https_passed": 375,
       "published": 300
     }
   ],
