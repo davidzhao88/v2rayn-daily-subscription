@@ -54,6 +54,23 @@ GitHub Actions cron 使用 UTC。北京时间为 UTC+8，因此：
 - **想立即更新**：Actions → Run workflow。
 - **仓库私有**：raw 文件可能无法被 v2rayN 匿名读取。建议使用公开仓库，或另行配置可公开访问的发布地址。
 
+## 六、在 Windows 本地网络实测（重要）
+
+云端 Actions 的测试不能代表你的电脑和运营商线路。要判断节点能否在你当前网络实际使用，请在 Windows 10/11 的 64 位电脑上运行本地检测：
+
+1. 安装 Python 3.10 或更新版本（安装时勾选 **Add Python to PATH**）。
+2. 下载本仓库的 `windows_local_test.py`，并将它与 `xray_probe.py` 放在同一个文件夹。
+3. 在该文件夹地址栏输入 `powershell` 并回车，然后运行：
+
+   ```powershell
+   py -3 windows_local_test.py
+   ```
+
+4. 脚本会下载 Xray-core Windows 版、读取当前订阅，并在本机逐个启动代理测试 HTTPS。首次运行需要联网，测试期间请勿关闭窗口。
+5. 测试结束后，把生成的 `local_test_report.json` 内容发回，以便按你当前网络的实测结果调整筛选。
+
+`local_verified.txt` 是本机检测通过的节点列表；`local_test_report.json` 记录通过数量、失败原因和延迟。检测只证明测试时能够访问指定 HTTPS 测试地址，不保证所有网站或未来持续可用。该脚本不会修改 Karing 配置或自动导入节点。
+
 ## 安全说明
 
 本项目只做格式筛选和去重，不代表节点经过安全审计，也不保证可用性。节点运营者可能看到连接元数据；普通 HTTP 流量尤其不安全。不要把免费节点当作可信 VPN。遵守所在地法律、网络服务条款及节点来源许可。
